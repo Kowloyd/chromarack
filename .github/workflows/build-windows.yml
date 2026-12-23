@@ -1,0 +1,32 @@
+# Windows build of CHROMA RACK (VST3 + Standalone, x64, Release).
+# Runs ONLY when started by hand (Actions tab -> "Build Windows" -> Run workflow)
+# or when the branch "build/windows" is pushed. Ordinary pushes to main never build.
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "build/windows" ]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Visual Studio 2022, x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release
+        run: cmake --build build --config Release --target ChromaRack_VST3 ChromaRack_Standalone --parallel
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHROMA-RACK-Windows-x64
+          path: |
+            build/ChromaRack_artefacts/Release/VST3
+            build/ChromaRack_artefacts/Release/Standalone
+          if-no-files-found: error
+          retention-days: 30
