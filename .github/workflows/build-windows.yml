@@ -15,8 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure (Visual Studio 2022, x64)
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Configure (newest installed Visual Studio, x64)
+        run: |
+          cmake --version
+          cmake -B build -A x64
 
       - name: Build Release
         run: cmake --build build --config Release --target ChromaRack_VST3 ChromaRack_Standalone --parallel
