@@ -26,6 +26,7 @@ void ModulationEngine::attach (juce::AudioProcessorValueTreeState& s)
         slots[(size_t) i].src = s.getRawParameterValue (ids::modSource (i));
         slots[(size_t) i].dst = s.getRawParameterValue (ids::modDest (i));
         slots[(size_t) i].amt = s.getRawParameterValue (ids::modAmount (i));
+        slots[(size_t) i].on  = s.getRawParameterValue (ids::modEnabled (i));
     }
 }
 
@@ -90,6 +91,8 @@ float ModulationEngine::evaluateShape (int shape, float p, const Curve& t, float
         case ShapeSquare:   return p < 0.5f ? 1.0f : 0.0f;
         case ShapeRandom:   return rnd;
         case ShapeSteps:    return t[(size_t) (juce::jmin (15, (int) (p * 16.0f)) * 4)];
+        case ShapeEnvelope: return p < 0.08f ? p / 0.08f                                   // fast attack
+                                             : std::pow (1.0f - (p - 0.08f) / 0.92f, 2.2f); // shaped decay
         default:            return 0.5f;
     }
 }
@@ -105,42 +108,63 @@ void ModulationEngine::process (float inputPeak, int numSamples, const HostTimin
 
     const float dt = (float) numSamples / (float) sampleRate;
 
+    // Transient detector shared by all ENVELOPE channels (one-shot retrigger).
+    bool onset = false;
+    if (onsetArmed && inputPeak > 0.03f && inputPeak > onsetReference * 1.8f) { onset = true; onsetArmed = false; }
+    onsetReference = std::max (inputPeak, onsetReference * std::exp (-dt / 0.12f));
+    if (inputPeak < onsetReference * 0.6f) onsetArmed = true;
+
     for (int c = 0; c < numChannels; ++c)
     {
         auto& ch = channels[(size_t) c];
         const bool synced = ch.sync->load() > 0.5f;
         const float phaseOffset = ch.phase->load();
         double prev = ch.ph;
+        float p = 0.0f;
 
-        if (synced)
+        if ((int) ch.shape->load() == ShapeEnvelope)
         {
-            const auto& div = syncDivisions()[(size_t) syncDivisionIndexFromNormalised (ch.rateParam->getValue())];
-            if (timing.playing && timing.ppqValid)
+            // one-shot: restarts on each input transient, length = 1 / RATE, then holds at the end
+            if (onset) { ch.ph = 0.0; ch.envelopeDone = false; }
+            else if (! ch.envelopeDone)
             {
-                const double cycles = timing.ppq / div.beats;
-                ch.ph = cycles - std::floor (cycles);
+                ch.ph += (double) ch.rate->load() * dt;
+                if (ch.ph >= 1.0) { ch.ph = 0.9999; ch.envelopeDone = true; }
             }
-            else
-            {
-                ch.ph += (timing.bpm / 60.0) / div.beats * dt;
-            }
+            p = (float) ch.ph;
         }
         else
         {
-            ch.ph += (double) ch.rate->load() * dt;
-        }
+            if (synced)
+            {
+                const auto& div = syncDivisions()[(size_t) syncDivisionIndexFromNormalised (ch.rateParam->getValue())];
+                if (timing.playing && timing.ppqValid)
+                {
+                    const double cycles = timing.ppq / div.beats;
+                    ch.ph = cycles - std::floor (cycles);
+                }
+                else
+                {
+                    ch.ph += (timing.bpm / 60.0) / div.beats * dt;
+                }
+            }
+            else
+            {
+                ch.ph += (double) ch.rate->load() * dt;
+            }
 
-        ch.ph -= std::floor (ch.ph);
-        if (ch.ph < prev) ch.randomValue = rng.uni();   // new random step per cycle
+            ch.ph -= std::floor (ch.ph);
+            if (ch.ph < prev) ch.randomValue = rng.uni();   // new random step per cycle
 
-        float p = (float) ch.ph + phaseOffset;
-        p -= std::floor (p);
+            p = (float) ch.ph + phaseOffset;
+            p -= std::floor (p);
 
-        switch ((int) ch.direction->load())
-        {
-            case Reverse:  p = 1.0f - p; break;
-            case PingPong: p = p < 0.5f ? p * 2.0f : 2.0f - p * 2.0f; break;
-            default: break;
+            switch ((int) ch.direction->load())
+            {
+                case Reverse:  p = 1.0f - p; break;
+                case PingPong: p = p < 0.5f ? p * 2.0f : 2.0f - p * 2.0f; break;
+                default: break;
+            }
         }
 
         const float warped = warpPhase (p, ch.curve->load());
@@ -179,6 +203,7 @@ void ModulationEngine::process (float inputPeak, int numSamples, const HostTimin
         const int src = (int) s.src->load();
         const int dst = (int) s.dst->load();
         if (src <= 0 || dst <= 0 || src >= numModSources || dst >= numModTargets) continue;
+        if (s.on->load() < 0.5f) continue;                                // slot switched off
         offsets[(size_t) dst] += sources[(size_t) src] * s.amt->load();
     }
     for (int t = 0; t < numModTargets; ++t)

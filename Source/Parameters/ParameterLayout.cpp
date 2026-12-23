@@ -100,6 +100,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addFloat (l, captureRelease,     "Capture Release",     range (10, 2000, 200),  250.0f, ms);
     addFloat (l, captureLength,      "Capture Length",      range (50, 2000, 400),  400.0f, ms);
     addBool  (l, captureHold,        "Capture Hold", false);
+    addBool  (l, captureTrigger,     "Capture Trigger", false);
     addFloat (l, captureSwell,       "Capture Swell",       range (0, 3000, 400),   300.0f, ms);
     addFloat (l, captureDecay,       "Capture Decay",       range (50, 8000, 1200), 1500.0f, ms);
     addFloat (l, capturePitch,       "Capture Pitch",       range (-24, 24),        0.0f, semis);
@@ -177,7 +178,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
 
     // ---- MOTION DESIGNER ----------------------------------------------------
     const juce::StringArray directions { "Forward", "Reverse", "Ping-Pong" };
-    const juce::StringArray shapes     { "Curve", "Sine", "Triangle", "Ramp", "Square", "Random", "Steps" };
+    const juce::StringArray shapes     { "Curve", "Sine", "Triangle", "Ramp", "Square", "Random", "Steps", "Envelope" };
     for (int c = 0; c < numMotionChannels; ++c)
     {
         const auto n = "Motion " + juce::String (c + 1) + " ";
@@ -199,6 +200,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         addChoice (l, modSource (s), n + "Source",      modSourceNames(), 0);
         addChoice (l, modDest (s),   n + "Destination", modTargetNames(), 0);
         addFloat  (l, modAmount (s), n + "Amount",      range (-1, 1), 0.0f, pctBi);
+        addBool   (l, modEnabled (s), n + "Active", true);
     }
 
     return l;

@@ -288,7 +288,7 @@ public:
             const int src = (int) ctx.state.getRawParameterValue (ids::modSource (s))->load();
             const int dst = (int) ctx.state.getRawParameterValue (ids::modDest (s))->load();
             const float amt = ctx.state.getRawParameterValue (ids::modAmount (s))->load();
-            if (src <= 0 || dst <= 0) continue;
+            if (src <= 0 || dst <= 0 || ctx.state.getRawParameterValue (ids::modEnabled (s))->load() < 0.5f) continue;
             bool mine = false;
             for (const auto& rowDefs : def.rows)
                 for (const auto& c : rowDefs)
@@ -386,7 +386,8 @@ ModulePanel::ModulePanel (UiContext& c, const ModuleDef& d) : ctx (c), def (d)
         {
             auto* b = new IlluminatedButton (cd.label, false);
             b->setColour (Label::textColourId, text);
-            b->attach (ctx.param (cd.paramId));
+            b->attach (ctx.param (cd.paramId), cd.type == ControlType::MomentaryButton ? IlluminatedButton::Mode::Momentary
+                                                                                        : IlluminatedButton::Mode::TapOrHold);
             if (cd.paramId == ids::loopRecord) b->setAccent (Colour (0xffffc9a8));
             buttonControls.add (b);
         }
@@ -432,6 +433,7 @@ float ModulePanel::rowHeight (ControlType t)
         case ControlType::KnobMedium: return 70.0f;
         case ControlType::KnobSmall:
         case ControlType::Button:
+        case ControlType::MomentaryButton:
         case ControlType::Toggle:
         default:                      return 58.0f;
     }
@@ -554,6 +556,37 @@ void ModulePanel::layoutStrip()
 
 void ModulePanel::paintOverChildren (Graphics& g)
 {
+    // engraved hairlines separating the parameter groups (rows) of the panel
+    if (layout != Layout::Strip)
+    {
+        std::vector<Rectangle<int>> groups;
+        for (const auto& row : knobRows)
+        {
+            Rectangle<int> r;
+            for (auto* k : row) r = r.isEmpty() ? k->getBounds() : r.getUnion (k->getBounds());
+            groups.push_back (r);
+        }
+        Rectangle<int> buttonsBounds;
+        for (auto* b : buttonControls) buttonsBounds = buttonsBounds.isEmpty() ? b->getBounds() : buttonsBounds.getUnion (b->getBounds());
+        if (! buttonsBounds.isEmpty()) groups.push_back (buttonsBounds);
+
+        const auto panel = theme::moduleColour (def.index);
+        const bool light = theme::isLight (panel);
+        for (size_t i = 0; i + 1 < groups.size(); ++i)
+        {
+            const auto& a = groups[i];
+            const auto& b = groups[i + 1];
+            if (b.getY() <= a.getBottom() || b.getX() > a.getRight() || b.getRight() < a.getX()) continue;  // different column
+            const float y = (float) (a.getBottom() + b.getY()) * 0.5f;
+            const float x0 = (float) jmin (a.getX(), b.getX()) + 6.0f;
+            const float x1 = (float) jmax (a.getRight(), b.getRight()) - 6.0f;
+            g.setColour (Colours::black.withAlpha (light ? 0.16f : 0.32f));
+            g.fillRect (x0, y, x1 - x0, 0.8f);
+            g.setColour (Colours::white.withAlpha (light ? 0.30f : 0.05f));
+            g.fillRect (x0, y + 0.8f, x1 - x0, 0.8f);
+        }
+    }
+
     if (selected && layout == Layout::Compact)
     {
         g.setColour (theme::creamGlow.withAlpha (0.55f));

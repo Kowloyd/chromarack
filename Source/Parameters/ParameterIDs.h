@@ -29,6 +29,7 @@ namespace chroma::ids
     inline constexpr const char* captureRelease     = "capture_release";
     inline constexpr const char* captureLength      = "capture_length";
     inline constexpr const char* captureHold        = "capture_hold";
+    inline constexpr const char* captureTrigger     = "capture_trigger";
     inline constexpr const char* captureSwell       = "capture_swell";
     inline constexpr const char* captureDecay       = "capture_decay";
     inline constexpr const char* capturePitch       = "capture_pitch";
@@ -122,6 +123,7 @@ namespace chroma::ids
     inline juce::String modSource (int slot) { return "mod" + juce::String (slot + 1) + "_src"; }
     inline juce::String modDest   (int slot) { return "mod" + juce::String (slot + 1) + "_dst"; }
     inline juce::String modAmount (int slot) { return "mod" + juce::String (slot + 1) + "_amt"; }
+    inline juce::String modEnabled (int slot) { return "mod" + juce::String (slot + 1) + "_on"; }
 
     inline constexpr int numModules       = 6;
     inline constexpr int numMotionChannels = 8;

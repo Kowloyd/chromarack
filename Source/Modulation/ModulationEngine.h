@@ -24,7 +24,7 @@ namespace chroma
         static constexpr int curveSize   = 64;
         using Curve = std::array<float, curveSize>;
 
-        enum Shape { ShapeCurve = 0, ShapeSine, ShapeTriangle, ShapeRamp, ShapeSquare, ShapeRandom, ShapeSteps };
+        enum Shape { ShapeCurve = 0, ShapeSine, ShapeTriangle, ShapeRamp, ShapeSquare, ShapeRandom, ShapeSteps, ShapeEnvelope };
         enum Direction { Forward = 0, Reverse, PingPong };
 
         void attach (juce::AudioProcessorValueTreeState& state);
@@ -58,9 +58,10 @@ namespace chroma
             juce::RangedAudioParameter* rateParam = nullptr;
             double ph = 0.0;
             float randomValue = 0.5f, smoothed = 0.0f;
+            bool envelopeDone = true;
         };
 
-        struct Slot { std::atomic<float>* src = nullptr; std::atomic<float>* dst = nullptr; std::atomic<float>* amt = nullptr; };
+        struct Slot { std::atomic<float>* src = nullptr; std::atomic<float>* dst = nullptr; std::atomic<float>* amt = nullptr; std::atomic<float>* on = nullptr; };
 
         std::array<Channel, numChannels> channels;
         std::array<Slot, 8> slots;
@@ -73,6 +74,8 @@ namespace chroma
 
         double sampleRate = 48000.0;
         float envValue = 0.0f, randomValue = 0.0f, randomTarget = 0.0f, randomTimer = 0.0f;
+        float onsetReference = 0.0f;
+        bool onsetArmed = true;
         dsp::Rng rng { 0xC0FFEEu };
 
         std::array<std::atomic<float>, numChannels> uiValue {}, uiPhase {};

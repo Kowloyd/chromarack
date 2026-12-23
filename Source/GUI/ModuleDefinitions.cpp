@@ -22,7 +22,7 @@ const std::vector<ModuleDef>& moduleDefinitions()
           { { { captureThreshold, "THRESHOLD", T::KnobLarge, S::Black }, { captureLength, "LENGTH", T::KnobLarge, S::Black } },
             { { captureSensitivity, "SENSE", T::KnobMedium, S::Cream }, { captureAttack, "ATTACK", T::KnobMedium, S::Cream }, { captureRelease, "RELEASE", T::KnobMedium, S::Cream } },
             { { captureSwell, "SWELL", T::KnobSmall, S::Metal }, { captureDecay, "DECAY", T::KnobSmall, S::Metal }, { capturePitch, "PITCH", T::KnobSmall, S::Metal }, { captureMix, "MIX", T::KnobSmall, S::Metal } } },
-          { { captureHold, "HOLD", T::Button } },
+          { { captureTrigger, "CAPTURE", T::MomentaryButton }, { captureHold, "HOLD", T::Button } },
           Motif::Capture, "transient capture & sustain" },
 
         { 2, "03", "CHROMA", "LOSS", "LSS", lossOn, lossMix,

@@ -113,10 +113,10 @@ public:
         g.drawEllipse (px - 6.0f, py - 6.0f, 12.0f, 12.0f, 1.0f);
 
         // header line inside the display
-        static const char* shapeNames[] = { "CURVE", "SINE", "TRIANGLE", "RAMP", "SQUARE", "RANDOM", "STEPS" };
+        static const char* shapeNames[] = { "CURVE", "SINE", "TRIANGLE", "RAMP", "SQUARE", "RANDOM", "STEPS", "ENVELOPE" };
         g.setFont (theme::font (8.5f, true, 0.2f));
         g.setColour (theme::cream.withAlpha (0.5f));
-        g.drawText ("MOTION " + String (channel + 1) + "   " + shapeNames[jlimit (0, 6, shapeIndex)],
+        g.drawText ("MOTION " + String (channel + 1) + "   " + shapeNames[jlimit (0, 7, shapeIndex)],
                     Rectangle<float> (r.getX() + 4.0f, b.getY() + 6.0f, 220.0f, 10.0f), Justification::left, false);
         g.setColour (theme::cream.withAlpha (0.28f));
         g.drawText ("draw  /  shift: move  /  alt: smooth  /  right-click: presets",

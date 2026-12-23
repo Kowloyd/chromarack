@@ -98,12 +98,14 @@ Uključen je kompletan referentni DSP koji radi, da bi plugin odmah svirao. Ako 
 | Kontrola | Akcija |
 |---|---|
 | Knob | prevlačenje / točkić · **Shift** fino · **dupli klik** default · **desni klik** MIDI Learn / Clear / Reset · vrijednost se prikazuje na hover |
-| Krem dugme | **tap** = latch · **drži** = momentary |
+| Krem dugme | **tap** = latch · **drži** = momentary (dugme svijetli jače dok je momentary) |
+| CAPTURE (modul 02) | ručno hvata fragment i drži ga dok je dugme pritisnuto, nezavisno od praga |
 | Metalni toggle | on / off (engine, sync, limiter) |
 | Redoslijed pedala | **uhvati modul za zaglavlje i prevuci ga** lijevo / desno — rack s lijeva na desno = tok signala (IN → OUT), strelice na gornjoj šini pokazuju smjer; isto se vidi i mijenja u ROUTING patch-bayu |
 | Modul | klik na panel = izbor · **EXPANDED** u gornjoj traci otvara veliki prikaz sa live read-outom i listom modulacija |
 | Routing | prevuci čip na čip = zamjena mjesta · prevuci kabl iz OUT džeka na čip = patch odmah iza · dupli klik na čip = engine on/off |
-| Motion Designer | crtanje krive · u STEPS obliku crtaš 16 koraka · **Shift** pomjera krivu · **Alt** četka za glačanje · desni klik = preseti oblika |
+| Motion Designer | oblici: Curve, Sine, Triangle, Ramp, Square, Random, Steps, **Envelope** (jednokratna kriva koju svaka nota ponovo okine, dužina = 1/RATE) · crtanje krive · u STEPS obliku crtaš 16 koraka · **Shift** pomjera krivu · **Alt** četka za glačanje · desni klik = preseti oblika |
+| Mod matrica | **ON** prekidač po slotu · SOURCE → DESTINATION · DEPTH traka (krem = +, sea pine = −) · dupli klik na DEPTH = 0 |
 | Scene | klik = recall (sa GLIDE) · **Shift+klik** ili STORE → scena = snimi · A / B → scena = strane morfa · MORPH fader |
 | Preset | ◀ ▶ listanje · klik na ime = biblioteka · zvjezdica = favorit |
 
@@ -114,9 +116,18 @@ User preseti se čuvaju u:
 
 ---
 
+## Factory preseti
+
+Init · Dust Cathedral · Endless Haze · Cassette Memory · Broken Codec · Captured Bloom ·
+Granular Shimmer · Tape Delay 1978 · Pulse Steps · Film Archive · Split Worlds ·
+Feedback Garden · Envelope Codec · Breathing Grains · Capture Pad
+
+---
+
 ## Napomene
 
 - Scene ne snimaju performans kontrole (REC/DUB/PLAY loopera, bypass, ulazni/izlazni gain).
+- Media modul namjerno kasni samo na efektovanom signalu (oko 14 ms, zbog wow/flutter-a), kao tape pedala; zato se latencija ne prijavljuje DAW-u.
 - Dok morph ili glide rade, plugin šalje promjene parametara hostu kao automatizaciju — ako je neki
   od tih parametara istovremeno automatizovan u DAW-u, poslednja promjena pobjeđuje.
 - Font: koristi se sistemski sans (Helvetica Neue na macOS-u, Segoe UI na Windowsu). Za identičan

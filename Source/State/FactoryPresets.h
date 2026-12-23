@@ -78,6 +78,27 @@ namespace chroma
                 { grainOn, 1 }, { grainWet, 0.5f }, { timeOn, 1 }, { timeMix, 0.3f },
                 { modSource (0), 1 }, { modDest (0), 1 }, { modAmount (0), 0.4f },
                 { modSource (1), 10 }, { modDest (1), 20 }, { modAmount (1), 0.15f } } },
+
+            // Motion 1 as an ENVELOPE: every note opens the lo-fi filter, then it closes again
+            { "Envelope Codec", "Lo-Fi", {
+                { lossOn, 1 }, { lossBits, 9 }, { lossRate, 14000 }, { lossFilter, 900 }, { lossMix, 0.9f },
+                { motion (0, mShape), 7 }, { motion (0, mRate), 2.5f }, { motion (0, mDepth), 1.0f }, { motion (0, mSmooth), 0.05f },
+                { modSource (0), 1 }, { modDest (0), 12 }, { modAmount (0), 0.7f } } },
+
+            // grain size and delay feedback breathe with each phrase
+            { "Breathing Grains", "Texture", {
+                { grainOn, 1 }, { grainSize, 160 }, { grainDensity, 24 }, { grainSpread, 0.6f }, { grainWet, 0.6f },
+                { timeOn, 1 }, { timeTime, 520 }, { timeFeedback, 0.45f }, { timeMix, 0.3f }, { timeDiffusion, 0.5f },
+                { motion (0, mShape), 7 }, { motion (0, mRate), 0.6f }, { motion (0, mDepth), 1.0f },
+                { modSource (0), 1 }, { modDest (0), 2 }, { modAmount (0), 0.5f },
+                { modSource (1), 1 }, { modDest (1), 21 }, { modAmount (1), 0.3f } } },
+
+            // play, then press CAPTURE (or HOLD) to freeze a fragment into a tape pad
+            { "Capture Pad", "Ambient", {
+                { captureOn, 1 }, { captureThreshold, 0 }, { captureLength, 900 }, { captureSwell, 1200 },
+                { captureDecay, 6000 }, { captureMix, 0.8f },
+                { mediaOn, 1 }, { mediaWow, 0.35f }, { mediaFlutter, 0.2f }, { mediaSaturation, 0.35f }, { mediaMix, 0.8f },
+                { timeOn, 1 }, { timeTime, 700 }, { timeFeedback, 0.55f }, { timeDiffusion, 0.8f }, { timeMix, 0.35f } } },
         };
         return list;
     }

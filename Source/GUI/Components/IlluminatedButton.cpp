@@ -28,6 +28,12 @@ void IlluminatedButton::mouseDown (const juce::MouseEvent& e)
 {
     pressed = true;
     pressTime = juce::Time::getMillisecondCounter();
+
+    // after the hold threshold the cap switches to its brighter "momentary" look
+    juce::Timer::callAfterDelay (370, [safe = juce::Component::SafePointer<IlluminatedButton> (this)]
+    {
+        if (safe != nullptr && safe->pressed) safe->repaint();
+    });
     stateBeforePress = lit;
 
     if (attachment != nullptr)
@@ -67,7 +73,8 @@ void IlluminatedButton::paint (juce::Graphics& g)
     if (! textInside && housing.getWidth() > 46.0f)            // panel buttons keep a fixed cap size
         housing = housing.withSizeKeepingCentre (46.0f, housing.getHeight());
     const float corner = jmin (4.0f, housing.getHeight() * 0.3f);
-    const bool held = pressed && attachment != nullptr && juce::Time::getMillisecondCounter() - pressTime > 350;
+    const bool held = pressed && attachment != nullptr
+                      && (mode == Mode::Momentary || juce::Time::getMillisecondCounter() - pressTime > 350);
 
     // light spill onto the panel
     if (lit)

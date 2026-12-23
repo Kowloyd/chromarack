@@ -5,7 +5,7 @@
 namespace chroma
 {
     enum class KnobStyle { Black = 0, Cream, Metal };
-    enum class ControlType { KnobLarge, KnobMedium, KnobSmall, Button, Toggle };
+    enum class ControlType { KnobLarge, KnobMedium, KnobSmall, Button, MomentaryButton, Toggle };
 
     struct ControlDef
     {
