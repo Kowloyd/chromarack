@@ -1,6 +1,5 @@
 #pragma once
 #include <vector>
-#include <utility>
 #include "../Parameters/ParameterIDs.h"
 
 namespace chroma
@@ -8,11 +7,20 @@ namespace chroma
     // Factory presets are expressed as plain parameter values applied on top of
     // the defaults (with every module switched off first). Choice parameters
     // take their index, booleans 0 / 1.
+    // One parameter value; accepts int, enum or float literals without narrowing warnings.
+    struct FactoryValue
+    {
+        template <typename Number>
+        FactoryValue (const juce::String& parameterId, Number v) : id (parameterId), value (static_cast<float> (v)) {}
+        juce::String id;
+        float value;
+    };
+
     struct FactoryPreset
     {
         const char* name;
         const char* category;
-        std::vector<std::pair<juce::String, float>> values;
+        std::vector<FactoryValue> values;
     };
 
     inline const std::vector<FactoryPreset>& factoryPresets()
